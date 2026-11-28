@@ -320,15 +320,17 @@ const FAQS = [
   ['¿Cuándo se aplica en el proceso formativo?', 'Como entrenamiento complementario para equipos que culminaron su primer fin de semana (Capítulo 1) y se preparan para su segundo fin de semana (Capítulo 2).'],
 ];
 
-const REAL_AUDIO_CALM = 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0b/1e/a5/0b1ea5fb-9bd9-3695-9b04-791c99de975d/mzaf_10126848900834615297.plus.aac.p.m4a';
-const REAL_AUDIO_BREAK = 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/92/72/f8/9272f873-1981-7bbc-6ffb-cd9d80395d36/mzaf_17662468393164174259.plus.aac.p.m4a';
+const HD_AUDIO_CALM = './audio/fase1-suave-gymnopedie.mp3';
+const HD_AUDIO_BREAK = './audio/fase2-quiebre-action.mp3';
+const HD_AUDIO_BREAK_ALT = './audio/fase2-quiebre-prelude-action.mp3';
 
 // ---- State ----
 let activeModuleId = 'm1';
 let activeTrackId = 't1';
 let secondsLeft = 180;
 let timerInterval = null;
-const liveAudio = new Audio();
+const liveAudio = document.getElementById('hdAudioPlayer');
+liveAudio.src = HD_AUDIO_CALM;
 liveAudio.loop = true;
 
 const loadStore = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch { return {}; } };
@@ -364,16 +366,20 @@ themeBtn.addEventListener('click', () => {
   themeBtn.textContent = next === 'dark' ? '☀️ Claro' : '🌙 Oscuro';
 });
 
-// ---- Real Studio Audio Controls (Apple Music AAC Previews — zero robotic synth) ----
+// ---- Direct HD 320kbps MP3 Studio Audio Controls (Zero Interruptions) ----
+const hdNowPlaying = document.getElementById('hdNowPlaying');
+
 function stopRealAudio() {
   liveAudio.pause();
   liveAudio.currentTime = 0;
 }
 
-function playRealAudio(src, volume = 0.85) {
-  stopRealAudio();
+function playRealAudio(src, label, volume = 0.9) {
+  liveAudio.pause();
   liveAudio.src = src;
+  liveAudio.currentTime = 0;
   liveAudio.volume = volume;
+  if (hdNowPlaying) hdNowPlaying.textContent = `🎧 Reproduciendo HD 320 kbps: ${label}`;
   liveAudio.play().catch(() => {});
 }
 
@@ -388,18 +394,11 @@ function renderTimer() {
   timerDisplay.classList.toggle('urgent', secondsLeft <= 30 && timerInterval !== null);
 }
 
-document.getElementById('playCalmRealBtn').addEventListener('click', () => {
-  timerBadge.textContent = 'Fase 1: Música Suave Real (Nuvole Bianche)';
-  selectTrack('t1');
-  playRealAudio(REAL_AUDIO_CALM, 0.7);
-});
-
-document.getElementById('startBreakBtn').addEventListener('click', () => {
+function launchBreakWithTrack(src, label) {
   if (secondsLeft <= 0) secondsLeft = 180;
   if (timerInterval) clearInterval(timerInterval);
-  timerBadge.textContent = 'EN VIVO: Quiebre Violento (Molossus) • Observar en Silencio';
-  selectTrack('t3');
-  playRealAudio(REAL_AUDIO_BREAK, 0.95);
+  timerBadge.textContent = 'EN VIVO: Quiebre 3:00 HD • Observar en Silencio';
+  playRealAudio(src, label, 1.0);
   renderTimer();
   timerInterval = setInterval(() => {
     secondsLeft -= 1;
@@ -409,8 +408,30 @@ document.getElementById('startBreakBtn').addEventListener('click', () => {
       timerInterval = null;
       stopRealAudio();
       timerBadge.textContent = 'TIEMPO CUMPLIDO (00:00) • Silencio Total e Iniciar Debrief';
+      if (hdNowPlaying) hdNowPlaying.textContent = '🔇 Tiempo cumplido (00:00) — Silencio total para Debrief';
     }
   }, 1000);
+}
+
+document.getElementById('playCalmRealBtn').addEventListener('click', () => {
+  timerBadge.textContent = 'Fase 1: Música Suave HD (Gymnopédie No. 1 • 3:07)';
+  playRealAudio(HD_AUDIO_CALM, 'Erik Satie — Gymnopédie No. 1 (320 kbps HD)', 0.78);
+});
+
+document.getElementById('startBreakBtn').addEventListener('click', () => {
+  launchBreakWithTrack(HD_AUDIO_BREAK, 'Action — Quiebre Intenso (3:15 • 320 kbps HD)');
+});
+
+document.getElementById('playAltBreakBtn').addEventListener('click', () => {
+  launchBreakWithTrack(HD_AUDIO_BREAK_ALT, 'Prelude & Action — Quiebre Cinematográfico (320 kbps HD)');
+});
+
+document.getElementById('customAudioInput').addEventListener('change', (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const blobUrl = URL.createObjectURL(file);
+  timerBadge.textContent = `Pista local HD cargada: ${file.name}`;
+  playRealAudio(blobUrl, `${file.name} (Archivo local HD)`, 0.95);
 });
 
 document.getElementById('pauseTimerBtn').addEventListener('click', () => {
@@ -423,11 +444,15 @@ document.getElementById('resetTimerBtn').addEventListener('click', () => {
   if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
   stopRealAudio();
   secondsLeft = 180;
-  timerBadge.textContent = 'Fase: Música Suave / Entrega de Alfiler';
+  timerBadge.textContent = 'Fase: Música Suave HD (320 kbps)';
+  if (hdNowPlaying) hdNowPlaying.textContent = '🎧 Reproductor HD 320 kbps listo (sin cortes ni anuncios)';
   renderTimer();
 });
 
-document.getElementById('stopAudioBtn').addEventListener('click', stopRealAudio);
+document.getElementById('stopAudioBtn').addEventListener('click', () => {
+  stopRealAudio();
+  if (hdNowPlaying) hdNowPlaying.textContent = '🔇 Audio detenido';
+});
 
 document.getElementById('copyConsignaBtn').addEventListener('click', (e) => {
   navigator.clipboard?.writeText('Vas a tener 3 minutos.');

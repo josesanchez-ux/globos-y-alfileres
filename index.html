@@ -196,31 +196,44 @@
         </div>
         <h2>Consola de Sala (3:00) y Pistas Musicales Recomendadas</h2>
         <p>
-          Usa el reproductor oficial de Apple Music o los botones de prueba con audio real de estudio para ensayar el contraste exacto entre la música suave y el quiebre de 3:00 minutos. Para la sala completa, dispara la pista completa desde Apple Music o Spotify.
+          Pistas descargadas y alojadas directamente en esta página en <strong>320 kbps HD</strong> (más de 3 minutos continuos, cero cortes, cero anuncios y sin necesidad de iniciar sesión). También puedes cargar tus propios archivos MP3/M4A o abrir el catálogo sugerido en Apple Music y Spotify.
         </p>
       </div>
 
-      <!-- Consola en Vivo + Audio Real -->
+      <!-- Consola en Vivo + Audio HD Descargado Directo (320 kbps) -->
       <div class="grid-2 section-sm">
         <div class="timer-box">
-          <span class="badge badge-amber" id="timerPhaseBadge">Fase: Música Suave / Entrega de Alfiler</span>
+          <span class="badge badge-amber" id="timerPhaseBadge">Fase: Música Suave HD (320 kbps)</span>
           <div class="timer-display" id="timerDisplay">03:00</div>
           <div class="consigna-box">
             <strong>Consigna única autorizada:</strong> &ldquo;Vas a tener 3 minutos.&rdquo;
             <button type="button" class="mini-btn" id="copyConsignaBtn">📋 Copiar consigna</button>
           </div>
           <div class="cta-group center" style="margin-top: 1rem;">
-            <button type="button" class="btn-secondary dark-btn" id="playCalmRealBtn">🎹 Audio Real Suave (Nuvole Bianche)</button>
-            <button type="button" class="btn-primary" id="startBreakBtn">⚡ Disparar Quiebre 3:00 + Audio Real</button>
+            <button type="button" class="btn-secondary dark-btn" id="playCalmRealBtn">🎹 Fase 1: Suave HD (3:07)</button>
+            <button type="button" class="btn-primary" id="startBreakBtn">⚡ Disparar Quiebre 3:00 + HD (3:15)</button>
           </div>
           <div class="cta-group center" style="margin-top: 0.65rem;">
+            <button type="button" class="mini-btn" id="playAltBreakBtn">🔥 Quiebre Alt. HD (Prelude &amp; Action)</button>
             <button type="button" class="mini-btn" id="pauseTimerBtn">⏸ Pausar</button>
             <button type="button" class="mini-btn" id="resetTimerBtn">↺ Reiniciar 3:00</button>
             <button type="button" class="mini-btn" id="stopAudioBtn">🔇 Detener Audio</button>
           </div>
-          <p style="margin: 0.85rem 0 0; font-size: 0.76rem; color: #94a3b8;">
-            Audio real de Apple Music en vista previa para ensayo rápido. Para los 3:00 completos en sala, reproduce la pista completa en el reproductor de Apple Music o en Spotify.
-          </p>
+
+          <div style="width: 100%; margin-top: 1rem; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 0.85rem;">
+            <div style="font-size: 0.78rem; color: #cbd5e1; margin-bottom: 0.45rem; font-weight: 700;" id="hdNowPlaying">
+              🎧 Reproductor HD 320 kbps listo (sin cortes ni anuncios)
+            </div>
+            <audio id="hdAudioPlayer" controls preload="metadata" style="width: 100%; height: 38px;"></audio>
+            <div class="player-links" style="justify-content: center; margin-top: 0.6rem;">
+              <a class="track-link" href="./audio/fase1-suave-gymnopedie.mp3" download>⬇ Descargar Fase 1 HD (.mp3)</a>
+              <a class="track-link" href="./audio/fase2-quiebre-action.mp3" download>⬇ Descargar Quiebre HD (.mp3)</a>
+              <label class="track-link" style="cursor: pointer;">
+                📂 Cargar mi MP3/M4A local
+                <input type="file" id="customAudioInput" accept="audio/*" style="display: none;" />
+              </label>
+            </div>
+          </div>
         </div>
 
         <!-- Reproductor Directo de Apple Music Embebido + Enlaces Apple Music & Spotify -->
