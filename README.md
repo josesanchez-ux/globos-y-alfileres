@@ -4,7 +4,7 @@ Repositorio completamente independiente (sin afectar **Causa OS / SO-AR**) con l
 
 ## Contenido incluido
 1. **Landing Page completa (11 secciones):** Hero, Problema, Solución, Beneficios, Ruta metodológica, Prueba de valor, Objeciones frecuentes, CTAs y Footer.
-2. **Manual Interactivo Profesional (4 Módulos):** Contexto, Mecánica y Montaje Simbólico, El Quiebre (3:00 min) y Debrief Transformacional.
+2. **Manual Interactivo Profesional (4 Módulos):** Contexto, Mecánica y Montaje Simbólico, El Quiebre (3:00 min) y Debrief de Resultados.
 3. **Consola de Sala (3:00) + Música Directa (Apple Music & Spotify):**
    - Reproductor oficial embebido de **Apple Music** + accesos directos a **Apple Music** y **Spotify** en cada pista.
    - Sintetizador directo en navegador (Web Audio API) con transición instantánea **Ambiente Suave → Quiebre Violento (3:00)** y corte automático en `00:00`.

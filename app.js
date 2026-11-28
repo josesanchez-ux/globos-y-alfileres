@@ -75,7 +75,7 @@ const MODULES = [
     duration: '20 min',
     level: 'Alta',
     objective: 'Emitir la consigna única neutra y ejecutar el cambio musical violento, observando sin intervenir durante 180 segundos.',
-    simple: 'El corazón del ejercicio depende de la ambigüedad. Si dices "cuiden su globo", lo conviertes en un juego defensivo. La transformación ocurre cuando solo dices: "Vas a tener 3 minutos" y disparas un cambio abrupto de música.',
+    simple: 'El corazón del ejercicio depende de la ambigüedad. Si dices "cuiden su globo", lo conviertes en un juego defensivo. El quiebre real ocurre cuando solo dices: "Vas a tener 3 minutos" y disparas un cambio abrupto de música.',
     concepts: [
       ['Consigna única neutra', 'La frase estricta: "Vas a tener 3 minutos", sin añadir ninguna orden de cuidar, defender ni reventar.'],
       ['Ruptura de ritmo auditivo', 'Transición violenta e instantánea de música suave/introspectiva a una pista intensa y caótica.'],
@@ -103,7 +103,7 @@ const MODULES = [
   {
     id: 'm4',
     num: 'Módulo 4',
-    title: 'El Debrief y la Confrontación Transformacional',
+    title: 'El Debrief y la Confrontación de Resultados',
     duration: '40 min',
     level: 'Avanzada',
     objective: 'Conducir la secuencia de preguntas metodológicas para vincular la reacción en sala con la vida real, el tiempo y el equipo.',
