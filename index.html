@@ -220,23 +220,26 @@
           </div>
         </div>
 
-        <!-- Reproductor Directo de YouTube Embebido -->
+        <!-- Reproductor Directo de Apple Music Embebido + Enlaces Apple Music & Spotify -->
         <div class="card">
           <div class="badge-row" style="margin-bottom: 0.35rem;">
-            <span class="badge badge-emerald">Reproductor Directo en Página</span>
+            <span class="badge badge-emerald">Reproductor Directo Apple Music</span>
             <span class="badge badge-amber" id="activeTrackPhase">Fase 1 • Suave</span>
           </div>
           <h3 id="activeTrackTitle">Ludovico Einaudi — Nuvole Bianche</h3>
           <p id="activeTrackNote" style="font-size: 0.86rem;">
             Piano emotivo ideal para conducir la línea de vida, escritura de compromisos y el "aliento de vida" al inflar el globo.
           </p>
-          <div class="player-frame-wrap">
+          <div class="apple-player-wrap">
             <iframe
-              id="ytPlayer"
-              title="Reproductor musical directo Globos y Alfileres"
-              src="https://www.youtube.com/embed/4VR-6AS0-l4?rel=0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowfullscreen
+              id="musicPlayer"
+              title="Reproductor Apple Music Globos y Alfileres"
+              allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
+              frameborder="0"
+              height="175"
+              style="width:100%;max-width:660px;overflow:hidden;border-radius:12px;"
+              sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
+              src="https://embed.music.apple.com/us/album/nuvole-bianche/1440718502?i=1440718584"
             ></iframe>
           </div>
           <div class="player-links" id="activeTrackLinks"></div>
@@ -247,8 +250,8 @@
       <div class="section">
         <div class="section-header">
           <span class="badge badge-amber">Curaduría Musical por Momento</span>
-          <h2>Pistas sugeridas con reproducción directa</h2>
-          <p>Haz clic en cualquier pista para cargarla instantáneamente en el reproductor superior o abrirla en Spotify / YouTube.</p>
+          <h2>Pistas sugeridas en Apple Music y Spotify</h2>
+          <p>Haz clic en cualquier pista para cargarla en el reproductor directo de Apple Music superior o ábrela al instante en Apple Music o Spotify.</p>
         </div>
 
         <div class="grid-3" id="musicCatalog"></div>

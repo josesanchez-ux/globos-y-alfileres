@@ -140,60 +140,66 @@ const MUSIC_TRACKS = [
     phase: 'Fase 1 • Suave / Línea de Vida',
     badge: 'badge-emerald',
     title: 'Ludovico Einaudi — Nuvole Bianche',
-    ytId: '4VR-6AS0-l4',
+    appleEmbed: 'https://embed.music.apple.com/us/album/nuvole-bianche/1440718502?i=1440718584',
+    appleUrl: 'https://music.apple.com/us/album/nuvole-bianche/1440718502?i=1440718584',
+    spotifyUrl: 'https://open.spotify.com/search/Ludovico%20Einaudi%20Nuvole%20Bianche',
     cue: 'Usar desde 0:00',
     note: 'Piano emotivo e introspectivo. Ideal para recorrer la línea de vida (concepción, niñez, adultez), escribir compromisos y entregar el alfiler con ojos cerrados.',
-    spotifyQuery: 'Ludovico Einaudi Nuvole Bianche',
   },
   {
     id: 't2',
     phase: 'Fase 1 • Solemne / Tensión Suave',
     badge: 'badge-emerald',
     title: 'Hans Zimmer — Time (Inception OST)',
-    ytId: 'RxabLA7UQXI',
+    appleEmbed: 'https://embed.music.apple.com/us/album/time/380349905?i=380350246',
+    appleUrl: 'https://music.apple.com/us/album/time/380349905?i=380350246',
+    spotifyUrl: 'https://open.spotify.com/search/Hans%20Zimmer%20Time%20Inception',
     cue: 'Usar entre 0:00 y 2:10',
     note: 'Construye solemnidad y peso emocional mientras inflan el globo con su "aliento de vida" y confrontas que la vida no es color de rosa.',
-    spotifyQuery: 'Hans Zimmer Time Inception',
   },
   {
     id: 't3',
     phase: 'Fase 2 • Quiebre Violento (3:00)',
     badge: 'badge-crimson',
-    title: 'Hans Zimmer — Molossus (Batman Begins)',
-    ytId: 'BdnkbXA_piI',
+    title: 'Hans Zimmer & J. N. Howard — Molossus',
+    appleEmbed: 'https://embed.music.apple.com/us/album/molossus/339335217?i=339335330',
+    appleUrl: 'https://music.apple.com/us/album/molossus/339335217?i=339335330',
+    spotifyUrl: 'https://open.spotify.com/search/Hans%20Zimmer%20Molossus',
     cue: 'Disparar en 0:00 (Impacto inmediato)',
     note: 'Percusión agresiva y ritmo frenético instantáneo. Perfecta para disparar en el milisegundo exacto tras decir "Vas a tener 3 minutos".',
-    spotifyQuery: 'Hans Zimmer Molossus Batman Begins',
   },
   {
     id: 't4',
     phase: 'Fase 2 • Caos Industrial (3:00)',
     badge: 'badge-crimson',
     title: 'Junkie XL — Brothers in Arms (Mad Max)',
-    ytId: 'akggf50-mRI',
+    appleEmbed: 'https://embed.music.apple.com/us/album/brothers-in-arms-extended-version/1454326279?i=1454326485',
+    appleUrl: 'https://music.apple.com/us/album/brothers-in-arms-extended-version/1454326279?i=1454326485',
+    spotifyUrl: 'https://open.spotify.com/search/Junkie%20XL%20Brothers%20in%20Arms',
     cue: 'Disparar en 0:20 o 0:00',
     note: 'Tambores violentos de altísima urgencia. Genera sensación inmediata de caos y acelera la reacción del sistema nervioso en sala.',
-    spotifyQuery: 'Junkie XL Brothers in Arms Mad Max',
   },
   {
     id: 't5',
     phase: 'Fase 2 • Urgencia Épica (3:00)',
     badge: 'badge-crimson',
     title: 'Two Steps From Hell — Heart of Courage',
-    ytId: 'LRLdhFVzqt4',
+    appleEmbed: 'https://embed.music.apple.com/us/album/heart-of-courage/1781877502?i=1781877505',
+    appleUrl: 'https://music.apple.com/us/album/heart-of-courage/1781877502?i=1781877505',
+    spotifyUrl: 'https://open.spotify.com/search/Two%20Steps%20From%20Hell%20Heart%20of%20Courage',
     cue: 'Disparar en 0:00',
     note: 'Ruptura de tempo contundente y épica, excelente alternativa si deseas máxima intensidad sin estética oscura.',
-    spotifyQuery: 'Two Steps From Hell Heart of Courage',
   },
   {
     id: 't6',
     phase: 'Fase 3 • Cierre / Integración',
     badge: 'badge-amber',
     title: 'Silencio (2 min) + Nuvole Bianche (Cierre)',
-    ytId: '4VR-6AS0-l4',
+    appleEmbed: 'https://embed.music.apple.com/us/album/nuvole-bianche/1440718502?i=1440718584',
+    appleUrl: 'https://music.apple.com/us/album/nuvole-bianche/1440718502?i=1440718584',
+    spotifyUrl: 'https://open.spotify.com/search/Ludovico%20Einaudi%20Nuvole%20Bianche',
     cue: 'Primero silencio total, luego 1:45',
     note: 'Al cortar en 00:00 mantén silencio absoluto para las primeras preguntas del debrief. Reintroduce piano suave solo al sellar el compromiso de equipo.',
-    spotifyQuery: 'Ludovico Einaudi Experience',
   },
 ];
 
@@ -486,17 +492,17 @@ document.getElementById('copyConsignaBtn').addEventListener('click', (e) => {
   setTimeout(() => { e.target.textContent = '📋 Copiar consigna'; }, 1800);
 });
 
-// ---- Render Music Deck ----
-function selectTrack(id, autoplay = false) {
+// ---- Render Music Deck (Apple Music + Spotify) ----
+function selectTrack(id) {
   activeTrackId = id;
   const t = MUSIC_TRACKS.find((x) => x.id === id) || MUSIC_TRACKS[0];
   document.getElementById('activeTrackPhase').textContent = t.phase;
   document.getElementById('activeTrackTitle').textContent = t.title;
   document.getElementById('activeTrackNote').textContent = `${t.cue} — ${t.note}`;
-  document.getElementById('ytPlayer').src = `https://www.youtube.com/embed/${t.ytId}?rel=0${autoplay ? '&autoplay=1' : ''}`;
+  document.getElementById('musicPlayer').src = t.appleEmbed;
   document.getElementById('activeTrackLinks').innerHTML = `
-    <a class="track-link" href="https://www.youtube.com/watch?v=${t.ytId}" target="_blank" rel="noopener noreferrer">▶ Abrir en YouTube</a>
-    <a class="track-link" href="https://open.spotify.com/search/${encodeURIComponent(t.spotifyQuery)}" target="_blank" rel="noopener noreferrer">🎧 Buscar en Spotify</a>
+    <a class="track-link" href="${t.appleUrl}" target="_blank" rel="noopener noreferrer">🍎 Abrir en Apple Music</a>
+    <a class="track-link" href="${t.spotifyUrl}" target="_blank" rel="noopener noreferrer">🎧 Abrir en Spotify</a>
   `;
   renderMusicCatalog();
 }
@@ -508,11 +514,15 @@ function renderMusicCatalog() {
       <span class="badge ${t.badge}">${t.phase}</span>
       <h3>${t.title}</h3>
       <p>${t.note}</p>
-      <div style="margin-top:auto; font-size:0.78rem; color:var(--amber); font-weight:700;">⏱ ${t.cue} • Clic para reproducir</div>
+      <div style="font-size:0.78rem; color:var(--amber); font-weight:700;">⏱ ${t.cue}</div>
+      <div class="player-links" style="margin-top:auto;">
+        <a class="track-link" href="${t.appleUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🍎 Apple Music</a>
+        <a class="track-link" href="${t.spotifyUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🎧 Spotify</a>
+      </div>
     </div>
   `).join('');
   wrap.querySelectorAll('[data-track]').forEach((el) => {
-    el.addEventListener('click', () => selectTrack(el.dataset.track, true));
+    el.addEventListener('click', () => selectTrack(el.dataset.track));
   });
 }
 
