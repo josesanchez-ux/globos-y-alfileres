@@ -320,14 +320,16 @@ const FAQS = [
   ['¿Cuándo se aplica en el proceso formativo?', 'Como entrenamiento complementario para equipos que culminaron su primer fin de semana (Capítulo 1) y se preparan para su segundo fin de semana (Capítulo 2).'],
 ];
 
+const REAL_AUDIO_CALM = 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0b/1e/a5/0b1ea5fb-9bd9-3695-9b04-791c99de975d/mzaf_10126848900834615297.plus.aac.p.m4a';
+const REAL_AUDIO_BREAK = 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/92/72/f8/9272f873-1981-7bbc-6ffb-cd9d80395d36/mzaf_17662468393164174259.plus.aac.p.m4a';
+
 // ---- State ----
 let activeModuleId = 'm1';
 let activeTrackId = 't1';
 let secondsLeft = 180;
 let timerInterval = null;
-let audioCtx = null;
-let activeOscs = [];
-let beatInterval = null;
+const liveAudio = new Audio();
+liveAudio.loop = true;
 
 const loadStore = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch { return {}; } };
 const saveStore = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -362,78 +364,17 @@ themeBtn.addEventListener('click', () => {
   themeBtn.textContent = next === 'dark' ? '☀️ Claro' : '🌙 Oscuro';
 });
 
-// ---- Web Audio Direct Synth (Calm Pad <-> Violent Break) ----
-function stopSynth() {
-  if (beatInterval) { clearInterval(beatInterval); beatInterval = null; }
-  activeOscs.forEach((o) => { try { o.stop(); } catch {} });
-  activeOscs = [];
+// ---- Real Studio Audio Controls (Apple Music AAC Previews — zero robotic synth) ----
+function stopRealAudio() {
+  liveAudio.pause();
+  liveAudio.currentTime = 0;
 }
 
-function getAudioCtx() {
-  if (!audioCtx) {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (Ctx) audioCtx = new Ctx();
-  }
-  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-  return audioCtx;
-}
-
-function playCalmPad() {
-  stopSynth();
-  const ctx = getAudioCtx();
-  if (!ctx) return;
-  const master = ctx.createGain();
-  master.gain.setValueAtTime(0.001, ctx.currentTime);
-  master.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 1.2);
-  master.connect(ctx.destination);
-
-  [220, 277.18, 329.63].forEach((freq) => {
-    const osc = ctx.createOscillator();
-    osc.type = 'sine';
-    osc.frequency.value = freq;
-    osc.connect(master);
-    osc.start();
-    activeOscs.push(osc);
-  });
-}
-
-function playViolentPulse() {
-  stopSynth();
-  const ctx = getAudioCtx();
-  if (!ctx) return;
-
-  const hit = () => {
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(115, now);
-    osc.frequency.exponentialRampToValueAtTime(38, now + 0.16);
-    gain.gain.setValueAtTime(0.22, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.19);
-  };
-  hit();
-  beatInterval = setInterval(hit, 380); // ~158 BPM urgent pulse
-}
-
-function playCutTone() {
-  stopSynth();
-  const ctx = getAudioCtx();
-  if (!ctx) return;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = 'sine';
-  osc.frequency.value = 880;
-  gain.gain.setValueAtTime(0.2, ctx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.65);
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start();
-  osc.stop(ctx.currentTime + 0.65);
+function playRealAudio(src, volume = 0.85) {
+  stopRealAudio();
+  liveAudio.src = src;
+  liveAudio.volume = volume;
+  liveAudio.play().catch(() => {});
 }
 
 // ---- 3:00 Timer ----
@@ -447,16 +388,18 @@ function renderTimer() {
   timerDisplay.classList.toggle('urgent', secondsLeft <= 30 && timerInterval !== null);
 }
 
-document.getElementById('synthCalmBtn').addEventListener('click', () => {
-  timerBadge.textContent = 'Fase 1: Ambiente Suave Activo (Línea de Vida)';
-  playCalmPad();
+document.getElementById('playCalmRealBtn').addEventListener('click', () => {
+  timerBadge.textContent = 'Fase 1: Música Suave Real (Nuvole Bianche)';
+  selectTrack('t1');
+  playRealAudio(REAL_AUDIO_CALM, 0.7);
 });
 
 document.getElementById('startBreakBtn').addEventListener('click', () => {
   if (secondsLeft <= 0) secondsLeft = 180;
   if (timerInterval) clearInterval(timerInterval);
-  timerBadge.textContent = 'EN VIVO: Quiebre Violento • Observar en Silencio';
-  playViolentPulse();
+  timerBadge.textContent = 'EN VIVO: Quiebre Violento (Molossus) • Observar en Silencio';
+  selectTrack('t3');
+  playRealAudio(REAL_AUDIO_BREAK, 0.95);
   renderTimer();
   timerInterval = setInterval(() => {
     secondsLeft -= 1;
@@ -464,27 +407,27 @@ document.getElementById('startBreakBtn').addEventListener('click', () => {
     if (secondsLeft <= 0) {
       clearInterval(timerInterval);
       timerInterval = null;
-      timerBadge.textContent = 'TIEMPO CUMPLIDO (00:00) • Cortar Música e Iniciar Debrief';
-      playCutTone();
+      stopRealAudio();
+      timerBadge.textContent = 'TIEMPO CUMPLIDO (00:00) • Silencio Total e Iniciar Debrief';
     }
   }, 1000);
 });
 
 document.getElementById('pauseTimerBtn').addEventListener('click', () => {
   if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-  stopSynth();
+  liveAudio.pause();
   timerBadge.textContent = 'Cronómetro en pausa';
 });
 
 document.getElementById('resetTimerBtn').addEventListener('click', () => {
   if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-  stopSynth();
+  stopRealAudio();
   secondsLeft = 180;
   timerBadge.textContent = 'Fase: Música Suave / Entrega de Alfiler';
   renderTimer();
 });
 
-document.getElementById('stopAudioBtn').addEventListener('click', stopSynth);
+document.getElementById('stopAudioBtn').addEventListener('click', stopRealAudio);
 
 document.getElementById('copyConsignaBtn').addEventListener('click', (e) => {
   navigator.clipboard?.writeText('Vas a tener 3 minutos.');
