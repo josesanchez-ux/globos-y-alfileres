@@ -136,10 +136,50 @@ const MODULES = [
 
 const MUSIC_TRACKS = [
   {
+    id: 'hd1',
+    phase: 'Fase 1 • HD 320 kbps Directo (3:07)',
+    badge: 'badge-emerald',
+    title: 'Erik Satie — Gymnopédie No. 1 (HD Completo)',
+    audioSrc: './audio/fase1-suave-gymnopedie.mp3',
+    isFullHd: true,
+    appleEmbed: 'https://embed.music.apple.com/us/album/nuvole-bianche/1440718502?i=1440718584',
+    appleUrl: './audio/fase1-suave-gymnopedie.mp3',
+    spotifyUrl: 'https://open.spotify.com/search/Erik%20Satie%20Gymnopedie%20No%201',
+    cue: '3:07 completos • Sin cortes ni anuncios',
+    note: 'Piano HD 320 kbps alojado directo en esta página. Clic en reproducir y suena al instante para toda la línea de vida.',
+  },
+  {
+    id: 'hd2',
+    phase: 'Fase 2 • Quiebre HD 320 kbps (3:15)',
+    badge: 'badge-crimson',
+    title: 'Action — Quiebre Intenso (HD Completo)',
+    audioSrc: './audio/fase2-quiebre-action.mp3',
+    isFullHd: true,
+    appleEmbed: 'https://embed.music.apple.com/us/album/molossus/339335217?i=339335330',
+    appleUrl: './audio/fase2-quiebre-action.mp3',
+    spotifyUrl: 'https://open.spotify.com/search/Hans%20Zimmer%20Molossus',
+    cue: '3:15 completos • Cubre los 3:00 sin cortes',
+    note: 'Pista intensa HD 320 kbps alojada directo en esta página. Clic y suena de inmediato sin cortes ni suscripción.',
+  },
+  {
+    id: 'hd3',
+    phase: 'Fase 2 • Quiebre Alt. HD (320 kbps)',
+    badge: 'badge-crimson',
+    title: 'Prelude & Action — Impacto Cinematográfico (HD)',
+    audioSrc: './audio/fase2-quiebre-prelude-action.mp3',
+    isFullHd: true,
+    appleEmbed: 'https://embed.music.apple.com/us/album/heart-of-courage/1781877502?i=1781877505',
+    appleUrl: './audio/fase2-quiebre-prelude-action.mp3',
+    spotifyUrl: 'https://open.spotify.com/search/Two%20Steps%20From%20Hell%20Heart%20of%20Courage',
+    cue: 'Loop HD 320 kbps • Impacto inmediato',
+    note: 'Alternativa cinematográfica HD 320 kbps alojada directo en la landing con reproducción instantánea.',
+  },
+  {
     id: 't1',
     phase: 'Fase 1 • Suave / Línea de Vida',
     badge: 'badge-emerald',
     title: 'Ludovico Einaudi — Nuvole Bianche',
+    audioSrc: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0b/1e/a5/0b1ea5fb-9bd9-3695-9b04-791c99de975d/mzaf_10126848900834615297.plus.aac.p.m4a',
     appleEmbed: 'https://embed.music.apple.com/us/album/nuvole-bianche/1440718502?i=1440718584',
     appleUrl: 'https://music.apple.com/us/album/nuvole-bianche/1440718502?i=1440718584',
     spotifyUrl: 'https://open.spotify.com/search/Ludovico%20Einaudi%20Nuvole%20Bianche',
@@ -151,6 +191,7 @@ const MUSIC_TRACKS = [
     phase: 'Fase 1 • Solemne / Tensión Suave',
     badge: 'badge-emerald',
     title: 'Hans Zimmer — Time (Inception OST)',
+    audioSrc: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e0/1d/a4/e01da4a2-a75f-7ebf-9971-3d49e17efc57/mzaf_10500078769097048384.plus.aac.p.m4a',
     appleEmbed: 'https://embed.music.apple.com/us/album/time/380349905?i=380350246',
     appleUrl: 'https://music.apple.com/us/album/time/380349905?i=380350246',
     spotifyUrl: 'https://open.spotify.com/search/Hans%20Zimmer%20Time%20Inception',
@@ -162,6 +203,7 @@ const MUSIC_TRACKS = [
     phase: 'Fase 2 • Quiebre Violento (3:00)',
     badge: 'badge-crimson',
     title: 'Hans Zimmer & J. N. Howard — Molossus',
+    audioSrc: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/92/72/f8/9272f873-1981-7bbc-6ffb-cd9d80395d36/mzaf_17662468393164174259.plus.aac.p.m4a',
     appleEmbed: 'https://embed.music.apple.com/us/album/molossus/339335217?i=339335330',
     appleUrl: 'https://music.apple.com/us/album/molossus/339335217?i=339335330',
     spotifyUrl: 'https://open.spotify.com/search/Hans%20Zimmer%20Molossus',
@@ -173,6 +215,7 @@ const MUSIC_TRACKS = [
     phase: 'Fase 2 • Caos Industrial (3:00)',
     badge: 'badge-crimson',
     title: 'Junkie XL — Brothers in Arms (Mad Max)',
+    audioSrc: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/34/68/89/3468897a-5b02-5779-3e4c-f4280d7cbf1f/mzaf_7053927198605704346.plus.aac.p.m4a',
     appleEmbed: 'https://embed.music.apple.com/us/album/brothers-in-arms-extended-version/1454326279?i=1454326485',
     appleUrl: 'https://music.apple.com/us/album/brothers-in-arms-extended-version/1454326279?i=1454326485',
     spotifyUrl: 'https://open.spotify.com/search/Junkie%20XL%20Brothers%20in%20Arms',
@@ -184,22 +227,12 @@ const MUSIC_TRACKS = [
     phase: 'Fase 2 • Urgencia Épica (3:00)',
     badge: 'badge-crimson',
     title: 'Two Steps From Hell — Heart of Courage',
+    audioSrc: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/37/76/d9/3776d9cc-d4bd-d81e-5c5b-9f9952075f88/mzaf_9918348816061619891.plus.aac.p.m4a',
     appleEmbed: 'https://embed.music.apple.com/us/album/heart-of-courage/1781877502?i=1781877505',
     appleUrl: 'https://music.apple.com/us/album/heart-of-courage/1781877502?i=1781877505',
     spotifyUrl: 'https://open.spotify.com/search/Two%20Steps%20From%20Hell%20Heart%20of%20Courage',
     cue: 'Disparar en 0:00',
     note: 'Ruptura de tempo contundente y épica, excelente alternativa si deseas máxima intensidad sin estética oscura.',
-  },
-  {
-    id: 't6',
-    phase: 'Fase 3 • Cierre / Integración',
-    badge: 'badge-amber',
-    title: 'Silencio (2 min) + Nuvole Bianche (Cierre)',
-    appleEmbed: 'https://embed.music.apple.com/us/album/nuvole-bianche/1440718502?i=1440718584',
-    appleUrl: 'https://music.apple.com/us/album/nuvole-bianche/1440718502?i=1440718584',
-    spotifyUrl: 'https://open.spotify.com/search/Ludovico%20Einaudi%20Nuvole%20Bianche',
-    cue: 'Primero silencio total, luego 1:45',
-    note: 'Al cortar en 00:00 mantén silencio absoluto para las primeras preguntas del debrief. Reintroduce piano suave solo al sellar el compromiso de equipo.',
   },
 ];
 
@@ -460,18 +493,26 @@ document.getElementById('copyConsignaBtn').addEventListener('click', (e) => {
   setTimeout(() => { e.target.textContent = '📋 Copiar consigna'; }, 1800);
 });
 
-// ---- Render Music Deck (Apple Music + Spotify) ----
-function selectTrack(id) {
+// ---- Render Music Deck (Instant Playback on Card Click + Apple Music + Spotify) ----
+function selectTrack(id, playNow = false) {
   activeTrackId = id;
   const t = MUSIC_TRACKS.find((x) => x.id === id) || MUSIC_TRACKS[0];
   document.getElementById('activeTrackPhase').textContent = t.phase;
   document.getElementById('activeTrackTitle').textContent = t.title;
   document.getElementById('activeTrackNote').textContent = `${t.cue} — ${t.note}`;
   document.getElementById('musicPlayer').src = t.appleEmbed;
-  document.getElementById('activeTrackLinks').innerHTML = `
-    <a class="track-link" href="${t.appleUrl}" target="_blank" rel="noopener noreferrer">🍎 Abrir en Apple Music</a>
-    <a class="track-link" href="${t.spotifyUrl}" target="_blank" rel="noopener noreferrer">🎧 Abrir en Spotify</a>
-  `;
+  document.getElementById('activeTrackLinks').innerHTML = t.isFullHd
+    ? `
+      <a class="track-link" href="${t.audioSrc}" download>⬇ Descargar MP3 HD 320 kbps</a>
+      <a class="track-link" href="${t.spotifyUrl}" target="_blank" rel="noopener noreferrer">🎧 Abrir en Spotify</a>
+    `
+    : `
+      <a class="track-link" href="${t.appleUrl}" target="_blank" rel="noopener noreferrer">🍎 Abrir en Apple Music</a>
+      <a class="track-link" href="${t.spotifyUrl}" target="_blank" rel="noopener noreferrer">🎧 Abrir en Spotify</a>
+    `;
+  if (playNow && t.audioSrc) {
+    playRealAudio(t.audioSrc, t.title, 0.92);
+  }
   renderMusicCatalog();
 }
 
@@ -484,13 +525,23 @@ function renderMusicCatalog() {
       <p>${t.note}</p>
       <div style="font-size:0.78rem; color:var(--amber); font-weight:700;">⏱ ${t.cue}</div>
       <div class="player-links" style="margin-top:auto;">
-        <a class="track-link" href="${t.appleUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🍎 Apple Music</a>
+        <button type="button" class="mini-btn" style="background:var(--accent); color:#fff; border-color:var(--accent);" data-play-track="${t.id}">▶ Reproducir ahora</button>
+        ${t.isFullHd
+          ? `<a class="track-link" href="${t.audioSrc}" download onclick="event.stopPropagation()">⬇ MP3 HD</a>`
+          : `<a class="track-link" href="${t.appleUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🍎 Apple Music</a>`
+        }
         <a class="track-link" href="${t.spotifyUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🎧 Spotify</a>
       </div>
     </div>
   `).join('');
   wrap.querySelectorAll('[data-track]').forEach((el) => {
-    el.addEventListener('click', () => selectTrack(el.dataset.track));
+    el.addEventListener('click', () => selectTrack(el.dataset.track, true));
+  });
+  wrap.querySelectorAll('[data-play-track]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      selectTrack(btn.dataset.playTrack, true);
+    });
   });
 }
 
