@@ -532,6 +532,61 @@ h1, h2, h3 {
   background: var(--surface-alt);
 }
 
+.handsfree-bar {
+  background: var(--surface-alt);
+  border-color: var(--amber);
+}
+
+.mode-btn.active {
+  background: var(--amber);
+  color: #0f172a;
+  border-color: var(--amber);
+  font-weight: 800;
+}
+
+.queue-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.queue-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.76rem;
+  color: var(--text);
+}
+
+.queue-chip.playing {
+  border-color: var(--emerald);
+  background: var(--emerald-soft);
+}
+
+.queue-chip button {
+  background: transparent;
+  border: none;
+  color: var(--text-subtle);
+  cursor: pointer;
+  font-weight: 800;
+  padding: 0 2px;
+}
+
+.card-audio {
+  width: 100%;
+  height: 36px;
+  margin: 0.25rem 0;
+  border-radius: 8px;
+}
+
 /* Manual & Tables */
 .module-selector {
   margin-bottom: 1.5rem;

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261128-3" />
 </head>
 <body>
   <header class="topbar">
@@ -262,12 +262,29 @@
         </div>
       </div>
 
-      <!-- Catálogo Curado de Pistas por Fase -->
+      <!-- Catálogo Curado de Pistas por Fase — Modo Frente de Sala (Manos Libres) -->
       <div class="section">
         <div class="section-header">
-          <span class="badge badge-amber">Curaduría Musical por Momento</span>
-          <h2>Pistas sugeridas en Apple Music y Spotify</h2>
-          <p>Haz clic en cualquier pista para cargarla en el reproductor directo de Apple Music superior o ábrela al instante en Apple Music o Spotify.</p>
+          <span class="badge badge-amber">Modo Frente de Sala • Manos Libres</span>
+          <h2>Pistas con reproducción directa, repetición continua y lista</h2>
+          <p>Reproduce directamente dentro de cada tarjeta. Activa <strong>Repetir en Bucle</strong> o arma tu <strong>Lista Continua</strong> para estar al frente del salón sin depender de la computadora.</p>
+        </div>
+
+        <!-- Barra de Modo Manos Libres (Loop / Playlist) -->
+        <div class="card handsfree-bar" style="margin-bottom: 1.25rem;">
+          <div class="row-between">
+            <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+              <span class="badge badge-crimson">🎛️ Control Frente de Sala</span>
+              <button type="button" class="mini-btn mode-btn active" id="modeLoopBtn">🔁 Repetir pista en bucle (Infinito)</button>
+              <button type="button" class="mini-btn mode-btn" id="modePlaylistBtn">📜 Reproducción continua en lista</button>
+              <button type="button" class="mini-btn" id="playQueueBtn" style="background: var(--emerald); color: #fff; border-color: var(--emerald);">▶ Iniciar Lista Continua</button>
+              <button type="button" class="mini-btn" id="stopAllCatalogBtn">⏹ Detener Todo</button>
+            </div>
+            <span id="playbackModeStatus" style="font-size: 0.8rem; color: var(--amber); font-weight: 700;">
+              Modo activo: 🔁 Repetición infinita (ideal para estar al frente)
+            </span>
+          </div>
+          <div id="playlistQueueBar" class="queue-bar"></div>
         </div>
 
         <div class="grid-3" id="musicCatalog"></div>
@@ -359,6 +376,6 @@
     </footer>
   </main>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=20261128-3"></script>
 </body>
 </html>

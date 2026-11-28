@@ -359,9 +359,12 @@ const HD_AUDIO_BREAK_ALT = './audio/fase2-quiebre-prelude-action.mp3';
 
 // ---- State ----
 let activeModuleId = 'm1';
-let activeTrackId = 't1';
+let activeTrackId = 'hd1';
 let secondsLeft = 180;
 let timerInterval = null;
+let playbackMode = 'loop'; // 'loop' | 'playlist'
+let playlistQueue = ['hd1', 'hd2', 'hd3'];
+let queueIndex = 0;
 const liveAudio = document.getElementById('hdAudioPlayer');
 liveAudio.src = HD_AUDIO_CALM;
 liveAudio.loop = true;
@@ -493,10 +496,76 @@ document.getElementById('copyConsignaBtn').addEventListener('click', (e) => {
   setTimeout(() => { e.target.textContent = '📋 Copiar consigna'; }, 1800);
 });
 
-// ---- Render Music Deck (Instant Playback on Card Click + Apple Music + Spotify) ----
+// ---- Render Music Deck (Inline Direct Audio + Loop / Continuous Playlist Hands-Free Mode) ----
+function pauseAllCardAudios(exceptId = null) {
+  document.querySelectorAll('audio.card-audio').forEach((a) => {
+    if (a.dataset.audioId !== exceptId) {
+      a.pause();
+    }
+  });
+}
+
+function setPlaybackMode(mode) {
+  playbackMode = mode;
+  liveAudio.loop = mode === 'loop';
+  document.querySelectorAll('audio.card-audio').forEach((a) => {
+    a.loop = mode === 'loop';
+  });
+  document.getElementById('modeLoopBtn')?.classList.toggle('active', mode === 'loop');
+  document.getElementById('modePlaylistBtn')?.classList.toggle('active', mode === 'playlist');
+  const statusEl = document.getElementById('playbackModeStatus');
+  if (statusEl) {
+    statusEl.textContent = mode === 'loop'
+      ? 'Modo activo: 🔁 Repetición infinita (ideal para estar al frente)'
+      : 'Modo activo: 📜 Lista continua automática (pasa sola a la siguiente pista y repite la lista)';
+  }
+}
+
+function playNextInQueue() {
+  if (playbackMode !== 'playlist' || playlistQueue.length === 0) return;
+  queueIndex = (queueIndex + 1) % playlistQueue.length;
+  const nextId = playlistQueue[queueIndex];
+  selectTrack(nextId, true);
+}
+
+liveAudio.addEventListener('ended', () => {
+  if (playbackMode === 'playlist') {
+    playNextInQueue();
+  }
+});
+
+function renderQueueBar() {
+  const bar = document.getElementById('playlistQueueBar');
+  if (!bar) return;
+  if (playlistQueue.length === 0) {
+    bar.innerHTML = '<span>Tu lista de sala está vacía. Haz clic en <strong>+ Lista</strong> en cualquier pista.</span>';
+    return;
+  }
+  bar.innerHTML = `<strong>Cola de sala (${playlistQueue.length}):</strong> ` + playlistQueue.map((id, idx) => {
+    const t = MUSIC_TRACKS.find((x) => x.id === id);
+    if (!t) return '';
+    return `
+      <span class="queue-chip ${id === activeTrackId ? 'playing' : ''}">
+        ${idx + 1}. ${t.title.split('—')[0].trim()}
+        <button type="button" data-rm-q="${idx}" title="Quitar de la lista">×</button>
+      </span>
+    `;
+  }).join('');
+  bar.querySelectorAll('[data-rm-q]').forEach((b) => {
+    b.addEventListener('click', () => {
+      playlistQueue.splice(Number(b.dataset.rmQ), 1);
+      if (queueIndex >= playlistQueue.length) queueIndex = 0;
+      renderQueueBar();
+    });
+  });
+}
+
 function selectTrack(id, playNow = false) {
   activeTrackId = id;
   const t = MUSIC_TRACKS.find((x) => x.id === id) || MUSIC_TRACKS[0];
+  const qIdx = playlistQueue.indexOf(id);
+  if (qIdx !== -1) queueIndex = qIdx;
+
   document.getElementById('activeTrackPhase').textContent = t.phase;
   document.getElementById('activeTrackTitle').textContent = t.title;
   document.getElementById('activeTrackNote').textContent = `${t.cue} — ${t.note}`;
@@ -511,8 +580,11 @@ function selectTrack(id, playNow = false) {
       <a class="track-link" href="${t.spotifyUrl}" target="_blank" rel="noopener noreferrer">🎧 Abrir en Spotify</a>
     `;
   if (playNow && t.audioSrc) {
+    pauseAllCardAudios();
+    liveAudio.loop = playbackMode === 'loop';
     playRealAudio(t.audioSrc, t.title, 0.92);
   }
+  renderQueueBar();
   renderMusicCatalog();
 }
 
@@ -524,26 +596,74 @@ function renderMusicCatalog() {
       <h3>${t.title}</h3>
       <p>${t.note}</p>
       <div style="font-size:0.78rem; color:var(--amber); font-weight:700;">⏱ ${t.cue}</div>
+      <audio
+        class="card-audio"
+        data-audio-id="${t.id}"
+        controls
+        preload="none"
+        ${playbackMode === 'loop' ? 'loop' : ''}
+        src="${t.audioSrc}"
+        onclick="event.stopPropagation()"
+      ></audio>
       <div class="player-links" style="margin-top:auto;">
-        <button type="button" class="mini-btn" style="background:var(--accent); color:#fff; border-color:var(--accent);" data-play-track="${t.id}">▶ Reproducir ahora</button>
+        <button type="button" class="mini-btn" style="background:var(--accent); color:#fff; border-color:var(--accent);" data-play-track="${t.id}">▶ Consola + Bucle</button>
+        <button type="button" class="mini-btn" data-add-q="${t.id}">+ Lista</button>
         ${t.isFullHd
           ? `<a class="track-link" href="${t.audioSrc}" download onclick="event.stopPropagation()">⬇ MP3 HD</a>`
-          : `<a class="track-link" href="${t.appleUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🍎 Apple Music</a>`
+          : `<a class="track-link" href="${t.appleUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🍎 Apple</a>`
         }
         <a class="track-link" href="${t.spotifyUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🎧 Spotify</a>
       </div>
     </div>
   `).join('');
-  wrap.querySelectorAll('[data-track]').forEach((el) => {
-    el.addEventListener('click', () => selectTrack(el.dataset.track, true));
+
+  wrap.querySelectorAll('audio.card-audio').forEach((audioEl) => {
+    audioEl.addEventListener('play', () => {
+      stopRealAudio();
+      pauseAllCardAudios(audioEl.dataset.audioId);
+      audioEl.loop = playbackMode === 'loop';
+    });
+    audioEl.addEventListener('ended', () => {
+      if (playbackMode === 'playlist') {
+        playNextInQueue();
+      }
+    });
   });
+
   wrap.querySelectorAll('[data-play-track]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       selectTrack(btn.dataset.playTrack, true);
     });
   });
+
+  wrap.querySelectorAll('[data-add-q]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.addQ;
+      if (!playlistQueue.includes(id)) {
+        playlistQueue.push(id);
+        renderQueueBar();
+      }
+      btn.textContent = '✓ En lista';
+      setTimeout(() => { btn.textContent = '+ Lista'; }, 1200);
+    });
+  });
 }
+
+document.getElementById('modeLoopBtn')?.addEventListener('click', () => setPlaybackMode('loop'));
+document.getElementById('modePlaylistBtn')?.addEventListener('click', () => setPlaybackMode('playlist'));
+document.getElementById('playQueueBtn')?.addEventListener('click', () => {
+  setPlaybackMode('playlist');
+  if (playlistQueue.length === 0) playlistQueue = ['hd1', 'hd2', 'hd3'];
+  queueIndex = 0;
+  selectTrack(playlistQueue[0], true);
+});
+document.getElementById('stopAllCatalogBtn')?.addEventListener('click', () => {
+  stopRealAudio();
+  pauseAllCardAudios();
+  if (hdNowPlaying) hdNowPlaying.textContent = '🔇 Toda la música detenida';
+});
 
 // ---- Render Landing Route & FAQs ----
 function renderLandingExtras() {
@@ -789,7 +909,8 @@ function renderStudyPlan() {
 // Init
 renderLandingExtras();
 renderManual();
-selectTrack('t1', false);
+selectTrack('hd1', false);
+setPlaybackMode('loop');
 renderChecklist();
 renderQuizzes();
 renderFlashcards();
