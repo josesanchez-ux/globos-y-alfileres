@@ -377,5 +377,243 @@
   </main>
 
   <script src="app.js?v=20261128-3"></script>
+
+<!-- CAUSA-OS-GLOBOS-MONITOR-START -->
+<script>window.CAUSA_PUBLIC_PAGE_OVERRIDE = '/globos-y-alfileres/';</script>
+<script src="https://causa.crearpsl.net/public-visitor-tracker.js" defer></script>
+<script id="causa-globos-antiplagio-monitor">
+(function () {
+  'use strict';
+  var ENDPOINT = 'https://so-ar-copiloto.jose-sanchez-e01.workers.dev/public/web-leads-telemetry';
+  var PAGE_PATH = '/globos-y-alfileres/';
+  var MAX_PASTE_CHARS = 55;
+  var SIMILARITY_LIMIT = 0.62;
+
+  function uid(p) {
+    var r = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Math.random().toString(36).slice(2) + Date.now().toString(36));
+    return p + '_' + r.replace(/-/g, '').slice(0, 20);
+  }
+  function store(storage, key, prefix) {
+    try {
+      var v = storage.getItem(key);
+      if (!v) { v = uid(prefix); storage.setItem(key, v); }
+      return v;
+    } catch (_) { return uid(prefix); }
+  }
+
+  var visitorId = store(window.localStorage, 'causa_visitor_id', 'vis');
+  var sessionId = store(window.sessionStorage, 'causa_session_id', 'ses');
+  var state = {
+    activeSeconds: 0,
+    maxScrollPct: 0,
+    clicks: 0,
+    whatsappClicks: 0,
+    ley29733Authorized: false,
+    leftData: false,
+    antiPlagio: { copyAttempts: 0, pasteBlocks: 0, shortcutBlocks: 0, duplicateFlags: 0, lastReason: '' }
+  };
+
+  var style = document.createElement('style');
+  style.textContent =
+    'body :not(input):not(textarea):not([contenteditable="true"]){-webkit-user-select:none;user-select:none;}' +
+    'input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text;}' +
+    '@media print{html,body{display:none!important;}}' +
+    '.causa-ap-toast{position:fixed;bottom:18px;right:18px;max-width:360px;background:#0f172a;color:#f8fafc;border:1px solid #ef4444;border-left:4px solid #ef4444;border-radius:10px;padding:12px 14px;font:600 13px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 12px 28px rgba(0,0,0,.35);z-index:2147483647;opacity:0;transform:translateY(10px);transition:all .2s ease;pointer-events:none;}' +
+    '.causa-ap-toast.on{opacity:1;transform:translateY(0);}' +
+    '.causa-ap-invalid{outline:2px solid #ef4444!important;background:rgba(239,68,68,.06)!important;}';
+  document.head.appendChild(style);
+
+  var toast = document.createElement('div');
+  toast.className = 'causa-ap-toast';
+  function mountToast() { if (document.body && !toast.parentNode) document.body.appendChild(toast); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountToast);
+  else mountToast();
+
+  var tTimer = null;
+  function warn(msg) {
+    mountToast();
+    toast.textContent = msg;
+    toast.classList.add('on');
+    clearTimeout(tTimer);
+    tTimer = setTimeout(function () { toast.classList.remove('on'); }, 3600);
+  }
+
+  function send(eventType, extra, beacon) {
+    var payload = Object.assign({
+      event: eventType,
+      eventType: eventType,
+      page: PAGE_PATH,
+      path: PAGE_PATH,
+      pagePath: PAGE_PATH,
+      pageUrl: location.href,
+      title: document.title || 'Globos y Alfileres',
+      visitorId: visitorId,
+      sessionId: sessionId,
+      referrer: document.referrer || 'direct',
+      timezone: (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || '',
+      viewport: innerWidth + 'x' + innerHeight,
+      activeSeconds: state.activeSeconds,
+      durationSeconds: state.activeSeconds,
+      maxScrollPct: state.maxScrollPct,
+      clicksCount: state.clicks,
+      whatsappClicks: state.whatsappClicks,
+      ley29733Authorized: state.ley29733Authorized,
+      leftData: state.leftData,
+      antiPlagio: state.antiPlagio,
+      timestamp: new Date().toISOString()
+    }, extra || {});
+    var raw = JSON.stringify(payload);
+    try {
+      if (beacon && navigator.sendBeacon) {
+        navigator.sendBeacon(ENDPOINT, new Blob([raw], { type: 'application/json' }));
+        return;
+      }
+      fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: raw, keepalive: true, mode: 'cors' }).catch(function () {});
+    } catch (_) {}
+  }
+
+  function norm(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function trigrams(s) {
+    var p = '  ' + s + '  ', out = new Set();
+    for (var i = 0; i <= p.length - 3; i++) out.add(p.slice(i, i + 3));
+    return out;
+  }
+  function sim(a, b) {
+    var na = norm(a), nb = norm(b);
+    if (!na || !nb) return 0;
+    if (na === nb) return 1;
+    var sa = trigrams(na), sb = trigrams(nb), inter = 0;
+    sa.forEach(function (g) { if (sb.has(g)) inter++; });
+    var u = sa.size + sb.size - inter;
+    return u ? inter / u : 0;
+  }
+  function isEditable(el) {
+    return Boolean(el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable));
+  }
+
+  function checkField(el) {
+    var val = String(el.value || '').trim();
+    if (val.length < 20) { el.classList.remove('causa-ap-invalid'); return true; }
+    var n = norm(val), words = n.split(' ').filter(Boolean);
+    if (/(.)\1{5,}/.test(n) || (words.length >= 6 && (new Set(words).size / words.length) < 0.35)) {
+      el.classList.add('causa-ap-invalid');
+      state.antiPlagio.duplicateFlags++;
+      state.antiPlagio.lastReason = 'patron_repetitivo';
+      warn('🛡️ Escribe una reflexión genuina con tus propias palabras.');
+      send('antiplagio_alerta', { reason: 'patron_repetitivo' });
+      return false;
+    }
+    var fields = Array.from(document.querySelectorAll('textarea, input[type="text"]'));
+    for (var i = 0; i < fields.length; i++) {
+      if (fields[i] === el) continue;
+      var ov = String(fields[i].value || '').trim();
+      if (ov.length >= 20 && sim(val, ov) >= SIMILARITY_LIMIT) {
+        el.classList.add('causa-ap-invalid');
+        state.antiPlagio.duplicateFlags++;
+        state.antiPlagio.lastReason = 'duplicidad_interna';
+        warn('🛡️ Esta respuesta duplica otra casilla. Cada respuesta debe ser única.');
+        send('antiplagio_alerta', { reason: 'duplicidad_interna' });
+        return false;
+      }
+    }
+    el.classList.remove('causa-ap-invalid');
+    return true;
+  }
+
+  document.addEventListener('contextmenu', function (e) {
+    if (!isEditable(e.target)) {
+      e.preventDefault();
+      state.antiPlagio.copyAttempts++;
+      state.antiPlagio.lastReason = 'clic_derecho';
+      warn('🔒 Contenido protegido — CREAR Poder Sin Límites.');
+      send('antiplagio_alerta', { reason: 'clic_derecho' });
+    }
+  });
+
+  ['copy', 'cut', 'dragstart'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      if (!isEditable(e.target)) {
+        e.preventDefault();
+        state.antiPlagio.copyAttempts++;
+        state.antiPlagio.lastReason = ev;
+        warn('🔒 La copia directa de esta dinámica está deshabilitada.');
+        send('antiplagio_alerta', { reason: ev });
+      }
+    });
+  });
+
+  document.addEventListener('paste', function (e) {
+    if (!isEditable(e.target)) return;
+    var text = ((e.clipboardData || window.clipboardData) && (e.clipboardData || window.clipboardData).getData('text')) || '';
+    if (text.trim().length > MAX_PASTE_CHARS) {
+      e.preventDefault();
+      state.antiPlagio.pasteBlocks++;
+      state.antiPlagio.lastReason = 'pegado_masivo';
+      warn('🛡️ Escribe tu respuesta directamente sin pegar textos externos.');
+      send('antiplagio_alerta', { reason: 'pegado_masivo', chars: text.length });
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    var k = String(e.key || '').toLowerCase();
+    var mod = e.ctrlKey || e.metaKey;
+    if (e.key === 'F12' || (mod && ['u', 's', 'p'].indexOf(k) >= 0) || (mod && e.shiftKey && ['i', 'j', 'c'].indexOf(k) >= 0) || (mod && k === 'c' && !isEditable(e.target))) {
+      e.preventDefault();
+      state.antiPlagio.shortcutBlocks++;
+      state.antiPlagio.lastReason = 'atajo_' + k;
+      warn('🔒 Acción protegida por autoría CREAR.');
+      send('antiplagio_alerta', { reason: 'atajo_' + k });
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type === 'text'))) {
+      clearTimeout(t._apT);
+      t._apT = setTimeout(function () { checkField(t); }, 450);
+    }
+  });
+
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!f || f.tagName !== 'FORM') return;
+    var list = Array.from(f.querySelectorAll('textarea, input[type="text"]'));
+    for (var i = 0; i < list.length; i++) {
+      if (!checkField(list[i])) { e.preventDefault(); list[i].focus(); return; }
+    }
+    state.leftData = true;
+    send('form_submit', null, true);
+  }, true);
+
+  setInterval(function () { if (!document.hidden) state.activeSeconds++; }, 1000);
+  window.addEventListener('scroll', function () {
+    var h = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    var p = Math.min(100, Math.round((scrollY / h) * 100));
+    if (p > state.maxScrollPct) state.maxScrollPct = p;
+  }, { passive: true });
+
+  document.addEventListener('click', function (e) {
+    state.clicks++;
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (a && /wa\.me|whatsapp\.com/i.test(a.href)) {
+      state.whatsappClicks++;
+      send('whatsapp_click', { href: a.href });
+    }
+    var cb = e.target && e.target.matches && e.target.matches('input[type="checkbox"]') ? e.target : null;
+    if (cb && cb.checked && /29733|datos personales|privacidad|autorizo/i.test((cb.parentElement ? cb.parentElement.innerText : '') + ' ' + (cb.name || ''))) {
+      state.ley29733Authorized = true;
+      send('ley29733_consent', { authorized: true });
+    }
+  }, { passive: true });
+
+  send('page_view');
+  setInterval(function () { if (!document.hidden) send('heartbeat'); }, 30000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') send('page_leave', null, true); });
+  window.addEventListener('pagehide', function () { send('page_leave', null, true); });
+})();
+</script>
+<!-- CAUSA-OS-GLOBOS-MONITOR-END -->
 </body>
 </html>
